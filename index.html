@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Ashwar | Analog &amp; Mixed-Signal IC Design</title>
+<meta name="description" content="Mini Ashwar, EE dual-degree student at IIT Bombay and incoming Analog Engineer Intern at Texas Instruments. Analog, mixed-signal and RFIC design.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 8 L56 32 L12 56 Z' fill='%23FFE3EF' stroke='%232E3136' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='30' r='3.5' fill='%232E3136'/%3E%3Ccircle cx='36' cy='30' r='3.5' fill='%232E3136'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zen-kaku-gothic-new@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zen-kaku-gothic-new@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zen-kaku-gothic-new@5/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/klee-one@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/klee-one@5/600.css">
+<style>
+  :root {
+    --paper: #F3F6EE;
+    --grid-minor: #E0EADD;
+    --grid-major: #C9DBC7;
+    --graphite: #2E3136;
+    --pencil: #6B7078;
+    --ink: #2847C8;
+    --highlight: rgba(255, 143, 196, .55);
+    --redpen: #D92F47;
+    --note: #FFE3EF;
+    --sans: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    --hand: "Klee One", "Comic Neue", "Segoe Print", cursive;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--graphite);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  a:hover { background: var(--highlight); }
+  a:focus-visible, button:focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 72px 24px 48px;
+  }
+
+  /* main column + margin for handwritten notes */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { margin-bottom: 40px; }
+
+  h1 {
+    margin: 0 0 20px;
+    font-size: clamp(46px, 8vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .furi {
+    display: block;
+    margin: 0 0 8px 3px;
+    font-family: var(--hand);
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.2;
+    letter-spacing: .28em;
+    color: var(--ink);
+  }
+
+  .intro {
+    font-size: 21px;
+    line-height: 1.55;
+    max-width: 34em;
+    margin: 0 0 20px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .sticky {
+    position: relative;
+    margin: 36px 0 0;
+    max-width: 30em;
+    padding: 22px 24px 18px;
+    background: var(--note);
+    transform: rotate(-1.2deg);
+    font-family: var(--hand);
+    font-size: 18px;
+    line-height: 1.55;
+    box-shadow: 3px 4px 0 rgba(46, 49, 54, .07);
+  }
+  .sticky::before {           /* tape */
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 42%;
+    width: 92px;
+    height: 24px;
+    background: rgba(190, 208, 238, .72);
+    transform: rotate(-4deg);
+  }
+  .sticky::after {            /* screentone corner */
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 96px;
+    height: 64px;
+    background-image: radial-gradient(rgba(46, 49, 54, .16) 1.1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(135deg, transparent 40%, #000 100%);
+            mask-image: linear-gradient(135deg, transparent 40%, #000 100%);
+    pointer-events: none;
+  }
+  .sticky p { margin: 0; }
+  .sticky p + p { margin-top: 6px; }
+  .sticky b { font-weight: 600; color: var(--ink); }
+
+  /* mascot */
+  .mascot-wrap {
+    position: relative;
+    padding-top: 28px;
+    justify-self: start;
+  }
+  .mascot {
+    display: block;
+    width: 220px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .mascot svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .mascot.wiggle svg { animation: wiggle .5s ease-in-out; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(3deg); }
+  }
+  .bubble {
+    position: relative;
+    display: inline-block;
+    margin: 4px 0 0 24px;
+    padding: 8px 14px;
+    border: 2px solid var(--graphite);
+    border-radius: 18px 22px 20px 16px;
+    background: #fff;
+    font-family: var(--hand);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.35;
+    max-width: 230px;
+  }
+  .bubble::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 34px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-left: 2px solid var(--graphite);
+    border-top: 2px solid var(--graphite);
+    transform: rotate(45deg) skew(8deg, 8deg);
+  }
+  .mascot-hint {
+    margin: 8px 0 0 26px;
+    font-family: var(--hand);
+    font-size: 14px;
+    color: var(--pencil);
+  }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 72px; }
+
+  h2 {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding-bottom: 10px;
+    font-size: 33px;
+    font-weight: 900;
+    line-height: 1.2;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C 30 3, 60 10, 95 6 S 160 3, 198 8' fill='none' stroke='%232847C8' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
+  }
+  .jp {
+    display: inline-block;
+    white-space: nowrap;
+    margin-left: 14px;
+    font-family: var(--hand);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--pencil);
+    letter-spacing: .08em;
+  }
+  .section-lede {
+    margin: 8px 0 0;
+    color: var(--pencil);
+    max-width: 36em;
+  }
+
+  .entry {
+    padding: 28px 0 30px;
+    border-bottom: 1.5px dashed #A9B5A7;
+  }
+  .entry:last-child { border-bottom: 0; }
+
+  h3 {
+    margin: 0 0 2px;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .meta {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    color: var(--pencil);
+  }
+  .entry p { margin: 0 0 12px; max-width: 36em; }
+
+  mark {
+    color: inherit;
+    padding: 0 .18em;
+    background: linear-gradient(transparent 34%, var(--highlight) 34%, var(--highlight) 90%, transparent 90%);
+    -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+  }
+  s.target {
+    color: var(--pencil);
+    text-decoration-color: var(--redpen);
+    text-decoration-thickness: 2px;
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 18px;
+    margin: 14px 0 0;
+    font-size: 16px;
+  }
+  .specs dt { color: var(--pencil); }
+  .specs dd { margin: 0; font-weight: 700; }
+
+  /* handwritten margin notes */
+  .margin-note {
+    position: relative;
+    margin: 0;
+    padding: 34px 0 0 30px;
+    font-family: var(--hand);
+    font-weight: 600;
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    transform: rotate(-1.4deg);
+    max-width: 260px;
+  }
+  .margin-note.tilt-r { transform: rotate(1.2deg); }
+  .margin-note::before {      /* little hand-drawn arrow pointing back at the entry */
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 40px;
+    width: 30px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 18'%3E%3Cpath d='M28 4 C 20 12, 12 12, 3 9 M3 9 L 9 4 M3 9 L 9 14' fill='none' stroke='%232847C8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+  }
+
+  /* compact lists */
+  .list { margin: 18px 0 0; padding: 0; list-style: none; }
+  .list li {
+    padding: 14px 0;
+    border-bottom: 1.5px dashed #A9B5A7;
+  }
+  .list li:last-child { border-bottom: 0; }
+  .list strong { font-weight: 700; }
+  .list .meta { margin: 2px 0 0; }
+  .list span.meta { white-space: nowrap; }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 3px 12px 4px;
+    border: 1.5px solid var(--graphite);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;  /* wobbly hand-drawn pill */
+    background: rgba(255, 255, 255, .55);
+    font-size: 15.5px;
+  }
+  .tags li:nth-child(3n) { transform: rotate(-1deg); }
+  .tags li:nth-child(4n+1) { transform: rotate(.8deg); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 40px;
+  }
+  .sub {
+    margin: 26px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pencil);
+  }
+
+  footer {
+    margin-top: 88px;
+    padding-top: 24px;
+    border-top: 1.5px dashed #A9B5A7;
+    max-width: 640px;
+    font-size: 15px;
+    color: var(--pencil);
+  }
+  footer p { margin: 0 0 6px; }
+  footer .hand { font-family: var(--hand); font-size: 16px; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 860px) {
+    .page { padding-top: 48px; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .mascot-wrap { order: -1; padding-top: 0; margin-bottom: 8px; }
+    .mascot { width: 150px; }
+    .margin-note {
+      padding: 4px 0 0 30px;
+      margin-top: -6px;
+      margin-bottom: 4px;
+      max-width: 32em;
+    }
+    .margin-note::before { top: 9px; transform: rotate(20deg); }
+    .two-col { grid-template-columns: 1fr; }
+    h2 { font-size: 28px; }
+    .intro { font-size: 19px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mascot.wiggle svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ================= hero ================= -->
+  <header class="row hero">
+    <div>
+      <h1><span class="furi" lang="ja" aria-hidden="true">ミニ・アシュワル</span>Mini Ashwar</h1>
+      <p class="intro">I design analog and mixed-signal circuits: sampling switches, comparators, sensor front ends, and the hand calculations that come before them. EE dual degree (B.Tech + M.Tech) at IIT Bombay, working toward data converters and RFIC.</p>
+      <ul class="links">
+        <li><a href="mailto:mini.ashwar2468@gmail.com">Email</a></li>
+        <li><a href="https://www.linkedin.com/in/mini-ashwar-79620b271/">LinkedIn</a></li>
+        <li><a href="https://github.com/MINI3976">GitHub</a></li>
+      </ul>
+
+      <div class="sticky">
+        <p><b>Next:</b> Analog Engineer Intern at Texas Instruments ✦</p>
+        <p><b>Now:</b> building a CNN accelerator on an FPGA in Verilog, with weights in Q1.17 fixed point.</p>
+      </div>
+    </div>
+
+    <div class="mascot-wrap">
+      <button class="mascot" type="button" aria-describedby="bubble" aria-label="Op-amp doodle. Press for another thought.">
+        <svg viewBox="0 0 240 200" role="img" aria-hidden="true">
+          <defs>
+            <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/>
+              <feDisplacementMap in="SourceGraphic" scale="2.6"/>
+            </filter>
+          </defs>
+          <g filter="url(#pencil)" stroke="#2E3136" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- input and output leads -->
+            <path d="M8 72 H44"/>
+            <path d="M8 130 H44"/>
+            <path d="M176 101 H226"/>
+            <circle cx="229" cy="101" r="3.5" fill="#F3F6EE"/>
+            <!-- ahoge -->
+            <path d="M86 56 C 78 24, 110 16, 104 38 C 101 46, 92 44, 94 36" stroke-width="2.6"/>
+            <!-- body -->
+            <path d="M44 30 C 90 54, 132 77, 176 101 C 132 125, 90 148, 44 172 C 43 125, 43 78, 44 30 Z" fill="#FFFFFF"/>
+            <!-- + / - -->
+            <path d="M54 72 H64" stroke-width="2.4"/>
+            <path d="M54 130 H64 M59 125 V135" stroke-width="2.4"/>
+          </g>
+          <!-- face -->
+          <g>
+            <ellipse cx="90" cy="96" rx="7.5" ry="10.5" fill="#2E3136"/>
+            <ellipse cx="117" cy="96" rx="7.5" ry="10.5" fill="#2E3136"/>
+            <circle cx="87.5" cy="92" r="2.8" fill="#fff"/>
+            <circle cx="114.5" cy="92" r="2.8" fill="#fff"/>
+            <circle cx="92" cy="100.5" r="1.2" fill="#fff"/>
+            <circle cx="119" cy="100.5" r="1.2" fill="#fff"/>
+            <ellipse cx="80" cy="113" rx="7" ry="3.4" fill="#FF8FC4" opacity=".7"/>
+            <ellipse cx="127" cy="113" rx="7" ry="3.4" fill="#FF8FC4" opacity=".7"/>
+            <path d="M97 110 q3.5 4.5 7 0 q3.5 4.5 7 0" fill="none" stroke="#2E3136" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <!-- sparkles -->
+          <g fill="#2847C8">
+            <path d="M188 46 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z"/>
+            <path d="M210 72 l1.8 5 l5 1.8 l-5 1.8 l-1.8 5 l-1.8 -5 l-5 -1.8 l5 -1.8 z"/>
+            <path d="M28 168 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 z"/>
+          </g>
+        </svg>
+      </button>
+      <p class="bubble" id="bubble" aria-live="polite">gain = ∞ (in theory)</p>
+      <p class="mascot-hint">↑ op-amp-chan. poke her.</p>
+    </div>
+  </header>
+
+  <!-- ================= analog ================= -->
+  <section aria-labelledby="circuits">
+    <h2 id="circuits">Circuits<span class="jp" lang="ja">回路</span></h2>
+    <p class="section-lede">Analog and mixed-signal blocks, designed in Cadence Virtuoso. The red-pen numbers are the spec I was given; the highlighted ones are what the circuit did.</p>
+
+    <article class="row entry">
+      <div>
+        <h3>Bootstrapped sampling switch</h3>
+        <p class="meta">EE 719 Mixed-Signal VLSI Design, Prof. Maryam S. Baghini. Feb to Mar 2026</p>
+        <p>A 400 MHz bootstrapped switch for a sample-and-hold. I sized the sampling capacitor for thermal noise and settling, extracted gate capacitance to keep every transistor as small as it could be, and characterised the result with redundant, coherent FFTs.</p>
+        <dl class="specs">
+          <dt>Sampling rate</dt><dd>400 MHz</dd>
+          <dt>Sampling cap</dt><dd>402.6 fF</dd>
+          <dt>Resolution</dt><dd><s class="target">10 bit</s> <mark>10.5 ENOB</mark></dd>
+        </dl>
+      </div>
+      <p class="margin-note">bootstrapping holds V<sub>GS</sub> constant, so R<sub>on</sub> stays flat across the input swing. less distortion ✦</p>
+    </article>
+
+    <article class="row entry">
+      <div>
+        <h3>Pre-amplifier based dynamic comparator</h3>
+        <p class="meta">EE 719 Mixed-Signal VLSI Design, Prof. Maryam S. Baghini. Mar to Apr 2026</p>
+        <p>A comparator for a 10-bit converter that has to make a decision on a one-LSB differential input inside a 250 ps window. I set pre-amp gain, latch regeneration and transistor sizes by hand calculation first, then refined them in simulation.</p>
+        <dl class="specs">
+          <dt>Input</dt><dd>1 LSB at 10 bit</dd>
+          <dt>Clock</dt><dd>200 MHz</dd>
+          <dt>Decision time</dt><dd><s class="target">250 ps</s> <mark>236 ps</mark></dd>
+        </dl>
+      </div>
+      <p class="margin-note tilt-r">latch regeneration: τ ≈ C / g<sub>m</sub>. small cap, big g<sub>m</sub>, fast decision</p>
+    </article>
+
+    <article class="row entry">
+      <div>
+        <h3>Optical sensing for grayscale contrast</h3>
+        <p class="meta">EE 230 Analog Lab, Prof. Sandeep Mondal. Mar to Apr 2026</p>
+        <p>A lock-in amplifier built around an IR LED and photodiode that reads grayscale reflectance even with ambient light around it. A resistor divider and a unity-gain op-amp buffer give it a steady reference, and a sample-and-hold plus a subtractor clean up the output.</p>
+        <dl class="specs">
+          <dt>Result</dt><dd><mark>detection matched the theoretical PSD</mark></dd>
+        </dl>
+      </div>
+      <p class="margin-note">lock-in = multiply by the reference, then low-pass. the noise averages away</p>
+    </article>
+  </section>
+
+  <!-- ================= digital ================= -->
+  <section aria-labelledby="digital">
+    <h2 id="digital">Digital and embedded<span class="jp" lang="ja">デジタル</span></h2>
+    <div class="row">
+      <ul class="list">
+        <li>
+          <strong>CNN accelerator for MNIST</strong>. Convolution, ReLU and max-pooling in Verilog, with weights in BRAM and a MAC unit for 5×5 filters, all in Q1.17 fixed point.
+          <p class="meta">Institute Summer Technical Project, team of 3. Jun 2026 to now</p>
+        </li>
+        <li>
+          <strong>FPGA solver for coupled differential equations</strong>. A parallel architecture for the Kuramoto model that cuts the cycle count from O(N²) to O(N), with Q16 fixed point and a 512-point sine LUT. Its MaxCut partitions on Erdős–Rényi graphs matched a Python reference.
+          <p class="meta">EE 224 Digital Systems, Prof. Debanjan Bhowmik. Oct to Nov 2025</p>
+        </li>
+        <li>
+          <strong>I²C driver library on the 8051</strong>. Bare-metal reads and a reusable driver that runs a DS1307 RTC and a BMP280 on one bus, streaming time and temperature over UART to an LCD.
+          <p class="meta">EE 337 Microprocessors Lab, Prof. Sachin Patkar. Mar to Apr 2026</p>
+        </li>
+        <li>
+          <strong>Run-length encoder and decoder</strong>. FSMs that walk 8×8 data in diagonal order and rebuild it exactly, tested on an FPGA board.
+          <p class="meta">EE 214 Digital Circuits Lab, Prof. Saurabh Lodha. Oct to Nov 2025</p>
+        </li>
+        <li>
+          <strong>WashU-2 CPU extensions</strong>. 12-bit ADD and a BRPOS branch on a 16-bit multi-cycle CPU in VHDL, verified in ModelSim.
+          <p class="meta">EE 309 Microprocessors, Prof. V Rajbabu. Mar to Apr 2026</p>
+        </li>
+        <li>
+          <strong>8051 musical keypad</strong>. A debounced 4×4 keypad scanner, with timer interrupts producing each note.
+          <p class="meta">EE 337 Microprocessors Lab, Prof. Sachin Patkar. Feb to Mar 2026</p>
+        </li>
+      </ul>
+      <p class="margin-note tilt-r">fixed point everywhere. floats are a luxury on an FPGA</p>
+    </div>
+  </section>
+
+  <!-- ================= signals ================= -->
+  <section aria-labelledby="signals">
+    <h2 id="signals">Signals and builds<span class="jp" lang="ja">信号</span></h2>
+    <div class="row">
+      <ul class="list">
+        <li>
+          <strong><a href="https://github.com/MINI3976/modulated-audio-project">Audio signal recovery</a></strong>. Pulling a message out of a noisy modulated recording: an FFT to find the carrier, a band-pass filter, Hilbert envelope demodulation and a low-pass cleanup, in Python with SciPy.
+        </li>
+        <li>
+          <strong>Fourier-series music synthesizer</strong>. Additive synthesis with a harmonic amplitude and phase profile for each instrument, plus decay envelopes, so the notes sound like real instruments.
+          <p class="meta">EE 229 Signal Processing, Prof. Preeti Rao. Sep to Oct 2025</p>
+        </li>
+        <li>
+          <strong>Remote-controlled quadcopter</strong>. PID attitude stabilisation and ESP32 control over WiFi, on a frame we assembled and balanced ourselves.
+          <p class="meta">MS 101 Makerspace, Prof. Joseph John. Feb to Apr 2025</p>
+        </li>
+      </ul>
+      <p class="margin-note">the audio one felt like detective work ✦</p>
+    </div>
+  </section>
+
+  <!-- ================= tools + courses ================= -->
+  <section aria-labelledby="toolbox">
+    <h2 id="toolbox">Toolbox<span class="jp" lang="ja">道具箱</span></h2>
+    <div class="two-col">
+      <div>
+        <p class="sub">Design and lab software</p>
+        <ul class="tags">
+          <li>Cadence Virtuoso</li><li>LTspice</li><li>MATLAB</li><li>KiCad</li>
+          <li>Intel Quartus</li><li>ModelSim</li><li>Keil</li><li>Fusion 360</li>
+        </ul>
+      </div>
+      <div>
+        <p class="sub">Languages</p>
+        <ul class="tags">
+          <li>Verilog</li><li>VHDL</li><li>C / C++</li><li>Embedded C</li>
+          <li>Python</li><li>Assembly</li>
+        </ul>
+      </div>
+    </div>
+    <p class="sub">Coursework</p>
+    <ul class="tags">
+      <li>Mixed-Signal VLSI Design</li><li>Analog Circuits</li><li>Electronic Devices</li>
+      <li>Signal Processing</li><li>Digital Systems</li><li>Microprocessors</li>
+      <li>Control Systems</li><li>Power Engineering</li><li>Minor in Management, SJMSOM</li>
+    </ul>
+  </section>
+
+  <!-- ================= records ================= -->
+  <section aria-labelledby="records">
+    <h2 id="records">Records<span class="jp" lang="ja">記録</span></h2>
+    <div class="row">
+      <ul class="list">
+        <li><strong>Academic Proficiency award in Analog Circuits</strong>, the only one given in a class of 100 <span class="meta">(2025)</span></li>
+        <li><strong>CPI 8.89</strong>, with AA grades in 7 courses including Digital Systems and Microprocessors</li>
+        <li><strong>Top 7,020</strong> of 400k+ candidates in the NDA exam <span class="meta">(2024)</span></li>
+      </ul>
+      <p class="margin-note tilt-r">sole recipient!! ✦</p>
+    </div>
+  </section>
+
+  <!-- ================= off the bench ================= -->
+  <section aria-labelledby="after">
+    <h2 id="after">After class<span class="jp" lang="ja">放課後</span></h2>
+    <div class="row">
+      <ul class="list">
+        <li><strong>SeDriCa</strong>, IIT Bombay's driverless car team. Junior Engineer in Mechatronics: soldering and wiring for hardware integration, and helping pick the next tech team. <span class="meta">Aug 2025 to now</span></li>
+        <li><strong>ITSP mentor</strong>, Institute Technical Council. Guided 2 teams (7 students) through Li-Fi communication and waste-management builds. <span class="meta">2026</span></li>
+        <li><strong>E-Cell, IIT Bombay</strong>. Organiser, then coordinator, running E-Summit events and speaker sessions. <span class="meta">2024 to 2025</span></li>
+        <li><strong>Sport and stage</strong>. 2nd place in the NSO Volleyball Showdown, first prize in Freshista kabaddi, 3rd in shot put, and main cast at the Performing Arts Festival.</li>
+      </ul>
+      <p class="margin-note">plus a full year of NSO volleyball training ✦</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Say hi at <a href="mailto:mini.ashwar2468@gmail.com">mini.ashwar2468@gmail.com</a>. I'm open to research and internships in analog, mixed-signal and RF IC design.</p>
+    <p class="hand">drawn on graph paper in Mumbai, Dec 2026</p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var lines = [
+      "gain = ∞ (in theory)",
+      "V+ = V−. probably.",
+      "please bias me properly",
+      "slew rate: doing my best",
+      "negative feedback keeps me calm",
+      "my offset is a feature, not a bug",
+      "tip: say hi to Mini ✦"
+    ];
+    var i = 0;
+    var btn = document.querySelector(".mascot");
+    var bubble = document.getElementById("bubble");
+    if (!btn || !bubble) return;
+    btn.addEventListener("click", function () {
+      i = (i + 1) % lines.length;
+      bubble.textContent = lines[i];
+      btn.classList.remove("wiggle");
+      void btn.offsetWidth;
+      btn.classList.add("wiggle");
+    });
+  })();
+</script>
+</body>
+</html>
